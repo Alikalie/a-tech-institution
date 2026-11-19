@@ -39,6 +39,7 @@ function navFor(role: string, verified: boolean): NavItem[] {
       ? { to: "/portal/apply", label: "Apply for a course" }
       : { to: "/portal/verify", label: "Verify payment code" },
     { to: "/portal/applications", label: "My applications" },
+    { to: "/portal/certificates", label: "My certificates" },
     { to: "/portal/notifications", label: "Notifications" },
     { to: "/portal/profile", label: "My profile" },
   ];

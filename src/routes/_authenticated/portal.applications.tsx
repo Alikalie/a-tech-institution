@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { usePortal } from "@/hooks/usePortal";
 import { downloadIdCard, type IdCard } from "@/lib/idcard";
@@ -42,12 +43,13 @@ function ApplicationsPage() {
         supabase.from("courses").select("*").order("sort_order"),
         supabase
           .from("application_documents")
-          .select("application_id, doc_type, storage_path")
-          .eq("doc_type", "Passport photograph"),
+          .select("id, application_id, doc_type, file_name, storage_path, uploaded_at")
+          .eq("user_id", portal!.userId)
+          .order("uploaded_at"),
       ]);
       const photos: Record<string, string> = {};
       await Promise.all(
-        (documents.data ?? []).map(async (item) => {
+        (documents.data ?? []).filter((d) => d.doc_type === "Passport photograph").map(async (item) => {
           if (!item.application_id) return;
           const signed = await supabase.storage
             .from("application-documents")
@@ -56,7 +58,7 @@ function ApplicationsPage() {
         }),
       );
       const card = await supabase.from("id_cards").select("*").eq("user_id", portal!.userId).maybeSingle();
-      return { card: (card.data ?? null) as IdCard | null, apps: (apps.data ?? []) as ApplicationRecord[], courses: (courses.data ?? []) as Course[], photos };
+      return { card: (card.data ?? null) as IdCard | null, apps: (apps.data ?? []) as ApplicationRecord[], files: documents.data ?? [], certificates: (await supabase.from("certificates").select("application_id").eq("user_id", portal!.userId).eq("status", "issued")).data ?? [], courses: (courses.data ?? []) as Course[], photos };
     },
   });
 
@@ -110,6 +112,26 @@ function ApplicationsPage() {
                 A-TECH Student ID: <span className="font-semibold">{app.student_id}</span>
               </p>
             )}
+            <div className="mt-4">
+              <h3 className="text-sm font-semibold">Uploaded documents</h3>
+              {(data?.files ?? []).filter((f) => f.application_id === app.id).length === 0 ? (
+                <p className="text-xs text-muted-foreground">No documents on file.</p>
+              ) : (
+                <ul className="mt-2 divide-y rounded-md border">
+                  {data!.files.filter((f) => f.application_id === app.id).map((f) => (
+                    <li key={f.id} className="flex flex-wrap items-center justify-between gap-2 p-2 text-sm">
+                      <span className="min-w-0 break-words"><span className="font-medium">{f.doc_type}</span> · <span className="text-muted-foreground">{f.file_name}</span></span>
+                      <Button size="sm" variant="ghost" onClick={async () => {
+                        const w = window.open("", "_blank");
+                        const signed = await supabase.storage.from("application-documents").createSignedUrl(f.storage_path, 300);
+                        if (signed.data?.signedUrl && w) w.location.href = signed.data.signedUrl;
+                        else { w?.close(); toast.error("Could not open document"); }
+                      }}>Open</Button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
             <div className="mt-4 flex flex-wrap gap-2">
               <Button size="sm" onClick={() => downloadApplicationPDF(app, course?.name ?? app.course_code, data?.photos[app.id])}>
                 Download application PDF
@@ -125,6 +147,9 @@ function ApplicationsPage() {
                 <Button size="sm" variant="secondary" onClick={async () => downloadAcceptancePDF(app, course, await loadLetterSettings())}>
                   Download acceptance letter
                 </Button>
+              )}
+              {data?.certificates.some((c) => c.application_id === app.id) && (
+                <Button size="sm" variant="secondary" asChild><Link to="/portal/certificates">View certificate</Link></Button>
               )}
             </div>
           </article>
