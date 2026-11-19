@@ -26,12 +26,12 @@ export async function downloadTimetable(rows: TimetableRow[]) {
   if (rows.length === 0) { doc.setTextColor(...documentColors.deep); doc.text("No classes scheduled yet.", width / 2, y, { align: "center" }); }
   rows.forEach((row, i) => {
     doc.setFont("helvetica", "normal");
-    const cells = [row.course, row.title, row.day, row.time, row.venue].map((v, k) => doc.splitTextToSize(v || "-", cols[k].w - 2) as string[]);
+    const cells = [row.course, row.title, row.day, row.time, row.venue].map((v, k) => doc.splitTextToSize(v || "-", cols[k]!.w - 2) as string[]);
     const h = Math.max(...cells.map((c) => c.length)) * 4.5 + 3;
     if (y + h > height - 30) { doc.addPage(); y = header(); doc.setFont("helvetica", "normal"); doc.setFontSize(9); }
     if (i % 2 === 0) { doc.setFillColor(234, 241, 252); doc.rect(16, y - 5, width - 32, h, "F"); }
     doc.setTextColor(...documentColors.deep);
-    cells.forEach((c, k) => doc.text(c, cols[k].x, y));
+    cells.forEach((c, k) => doc.text(c, cols[k]!.x, y));
     y += h;
   });
   doc.setDrawColor(...documentColors.yellow);

@@ -1,4 +1,4 @@
-const logoAsset = { url: "/atech-mark.jpg" };
+const logoAsset = { url: "/atech-mark.png" };
 import { supabase } from "@/integrations/supabase/client";
 import { brandFrame } from "@/lib/document-brand";
 
@@ -299,7 +299,7 @@ const GOLD: [number, number, number] = [245, 184, 0];
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function corporateLetterhead(doc: any, logo: string | null, s: LetterSettings) {
   brandFrame(doc, "Acceptance", "LETTER OF ADMISSION");
-  if (logo) addImage(doc, logo, 12, 7, 19, 19);
+  if (logo) addImage(doc, logo, 12, 8.4, 19, 16.2);
   doc.setTextColor(255, 255, 255);
   doc.setFont("helvetica", "bold");
   doc.setFont("helvetica", "normal");
