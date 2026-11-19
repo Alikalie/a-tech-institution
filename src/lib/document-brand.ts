@@ -35,7 +35,7 @@ export function brandFrame(doc: jsPDF, title: string, subtitle: string) {
 }
 
 export async function loadBrandLogo() {
-  const response = await fetch("/atech-mark.jpg");
+  const response = await fetch("/atech-mark.png");
   if (!response.ok) return null;
   const blob = await response.blob();
   return new Promise<string>((resolve, reject) => {

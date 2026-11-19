@@ -1,6 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
+import { Download } from "lucide-react";
+import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
+import { downloadTimetable } from "@/lib/timetable";
 
 export const Route = createFileRoute("/_authenticated/portal/schedule")({
   head: () => ({ meta: [
@@ -30,11 +34,23 @@ function SchedulePage() {
 
   return (
     <div className="space-y-5">
+      <div className="flex flex-wrap items-start justify-between gap-3">
       <div>
         <h1 className="text-2xl font-bold">Class timetable</h1>
         <p className="text-sm text-muted-foreground">
           Published by the A-TECH administration. Check back for changes.
         </p>
+      </div>
+        <Button
+          onClick={async () => {
+            try {
+              await downloadTimetable(rows.map((s) => ({
+                course: data?.courses.find((c) => c.code === s.course_code)?.name ?? s.course_code ?? "",
+                title: s.title ?? "", day: s.day_label ?? "", time: s.time_label ?? "", venue: s.venue ?? "",
+              })));
+            } catch { toast.error("Could not download timetable"); }
+          }}
+        ><Download />Download timetable PDF</Button>
       </div>
       <div className="card-elevated overflow-x-auto p-0">
         <table className="w-full text-sm">

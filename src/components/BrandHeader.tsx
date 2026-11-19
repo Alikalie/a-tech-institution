@@ -8,7 +8,7 @@ export function BrandLogo({ size = 40 }: { size?: number }) {
       style={{ width: size, height: size }}
     >
       <img
-        src="/atech-mark.jpg"
+        src="/atech-mark.png"
         alt="A-TECH logo"
         width={size}
         height={size}

@@ -1,4 +1,4 @@
-const logoAsset = { url: "/atech-mark.jpg" };
+const logoAsset = { url: "/atech-mark.png" };
 import { supabase } from "@/integrations/supabase/client";
 
 export type IdCard = {
@@ -73,7 +73,7 @@ export async function downloadIdCard(card: IdCard) {
   doc.triangle(W, 24, W / 2, 41, W, 30, "F");
   doc.triangle(W, 30, W / 2, 41, W / 2, 47, "F");
 
-  if (logo) doc.addImage(logo, "JPEG", W / 2 - 4, 2.5, 8, 8);
+  if (logo) doc.addImage(logo, "PNG", W / 2 - 5, 2, 10, 8.5);
   doc.setTextColor(...gold);
   doc.setFont("helvetica", "bold");
   doc.setFontSize(6.5);

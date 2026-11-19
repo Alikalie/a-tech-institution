@@ -6,6 +6,7 @@ export async function downloadCertificate(values: CertificateValues) {
   const doc = new jsPDF({ orientation: "landscape", format: "a4" });
   brandFrame(doc, "Certificate", "OF ACHIEVEMENT");
   const logo = await loadBrandLogo();
+  if (logo) { doc.setFillColor(...documentColors.paper); doc.roundedRect(60, 7, 22, 20, 3, 3, "F"); doc.addImage(logo, "PNG", 61.5, 8.4, 19, 16.2); }
   doc.setFillColor(...documentColors.deep);
   doc.rect(24, 46, 32, 153, "F");
   doc.setDrawColor(...documentColors.yellow);
@@ -17,7 +18,7 @@ export async function downloadCertificate(values: CertificateValues) {
   doc.setDrawColor(...documentColors.deep);
   doc.setLineWidth(0.6);
   doc.circle(40, 96, 23, "S");
-  if (logo) doc.addImage(logo, "JPEG", 30, 76, 20, 20);
+  if (logo) doc.addImage(logo, "PNG", 30.6, 77, 18.8, 16);
   doc.setTextColor(...documentColors.deep);
   doc.setFont("helvetica", "bold");
   doc.setFontSize(13);
@@ -60,12 +61,12 @@ export async function downloadCertificate(values: CertificateValues) {
   doc.setDrawColor(...documentColors.blue);
   doc.circle(183, 173, 16, "S");
   doc.circle(183, 173, 14, "S");
-  if (logo) doc.addImage(logo, "JPEG", 176, 166, 14, 14);
+  if (logo) doc.addImage(logo, "PNG", 177, 167.5, 12, 10.2);
   doc.setFontSize(6);
   doc.text("A-TECH", 183, 164, { align: "center" });
   doc.text("TRAINING", 183, 184, { align: "center" });
   doc.setFontSize(8);
   doc.text(`CERTIFICATE NO: ${values.number}`, 85, 198);
-  doc.text(`ISSUE DATE: ${date(values.issueDate)}`, 271, 198, { align: "right" });
+  doc.text(`ISSUE DATE: ${date(values.issueDate)}`, 252, 198, { align: "right" });
   doc.save(`ATECH_Certificate_${values.number.replaceAll("/", "-")}.pdf`);
 }
