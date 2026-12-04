@@ -24,13 +24,21 @@ function SchedulePage() {
     queryFn: async () => {
       const [schedules, courses] = await Promise.all([
         supabase.from("schedules").select("*").order("day_label"),
-        supabase.from("courses").select("code, name"),
+        supabase.from("courses").select("code, name, duration, sort_order").eq("active", true).is("deleted_at", null).order("sort_order"),
       ]);
-      return { schedules: schedules.data ?? [], courses: courses.data ?? [] };
+      const open = courses.data ?? [];
+      const sessions = schedules.data ?? [];
+      // One line per real class; open courses without a published slot are listed as "To be announced".
+      const rows = open.flatMap((c) => {
+        const mine = sessions.filter((s) => s.course_code === c.code);
+        if (mine.length === 0) return [{ id: `tba-${c.code}`, course: c.name, title: c.duration ? `Duration: ${c.duration}` : "", day: "To be announced", time: "To be announced", venue: "" }];
+        return mine.map((s) => ({ id: s.id, course: c.name, title: s.title ?? "", day: s.day_label ?? "", time: s.time_label ?? "", venue: s.venue ?? "" }));
+      });
+      return { rows };
     },
   });
 
-  const rows = data?.schedules ?? [];
+  const rows = data?.rows ?? [];
 
   return (
     <div className="space-y-5">
@@ -44,10 +52,7 @@ function SchedulePage() {
         <Button
           onClick={async () => {
             try {
-              await downloadTimetable(rows.map((s) => ({
-                course: data?.courses.find((c) => c.code === s.course_code)?.name ?? s.course_code ?? "",
-                title: s.title ?? "", day: s.day_label ?? "", time: s.time_label ?? "", venue: s.venue ?? "",
-              })));
+              await downloadTimetable(rows);
             } catch { toast.error("Could not download timetable"); }
           }}
         ><Download />Download timetable PDF</Button>
@@ -66,19 +71,17 @@ function SchedulePage() {
           <tbody>
             {rows.map((s) => (
               <tr key={s.id} className="border-t">
-                <td className="p-3">
-                  {data?.courses.find((c) => c.code === s.course_code)?.name ?? s.course_code}
-                </td>
+                <td className="p-3 font-medium">{s.course}</td>
                 <td className="p-3">{s.title}</td>
-                <td className="p-3">{s.day_label}</td>
-                <td className="p-3">{s.time_label}</td>
+                <td className="p-3">{s.day}</td>
+                <td className="p-3">{s.time}</td>
                 <td className="p-3 text-muted-foreground">{s.venue}</td>
               </tr>
             ))}
             {rows.length === 0 && (
               <tr>
                 <td className="p-6 text-center text-muted-foreground" colSpan={5}>
-                  No classes scheduled yet.
+                  No courses are currently open.
                 </td>
               </tr>
             )}
